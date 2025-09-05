@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сладких снов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #0a0a2a, #1a1a3a, #0a0a2a);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Звездное небо */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        /* Луна */
+        .moon {
+            position: absolute;
+            top: 50px;
+            right: 100px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30px 30px, #fff 10%, #ddd 60%);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Основное сообщение */
+        .message {
+            text-align: center;
+            z-index: 1;
+            padding: 20px;
+            max-width: 800px;
+        }
+        
+        .main-text {
+            font-size: 4rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 15px rgba(255, 105, 180, 0.8);
+            color: #ffc0cb;
+            animation: pulse 3s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .sub-text {
+            font-size: 2.5rem;
+            color: #dda0dd;
+            text-shadow: 0 0 10px rgba(221, 160, 221, 0.7);
+            font-style: italic;
+            margin-top: 30px;
+        }
+        
+        /* Кнопка меню */
+        .menu-btn {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            padding: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(221, 160, 221, 0.4);
+        }
+        
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .menu-btn span {
+            display: block;
+            width: 6px;
+            height: 6px;
+            background-color: #dda0dd;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        /* Меню */
+        .menu {
+            position: fixed;
+            top: 90px;
+            right: 30px;
+            background: rgba(26, 26, 58, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px;
+            width: 320px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transform: translateY(-20px) scale(0.9);
+            pointer-events: none;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 105, 180, 0.3);
+        }
+        
+        .menu.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+        
+        .menu-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #ffc0cb;
+            font-size: 1.2rem;
+            background: rgba(255, 105, 180, 0.1);
+            border: 1px solid rgba(255, 105, 180, 0.2);
+            text-align: center;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 105, 180, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .answer {
+            background: rgba(10, 10, 42, 0.9);
+            border-radius: 15px;
+            padding: 0;
+            margin: 15px 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            color: #dda0dd;
+            font-style: italic;
+            line-height: 1.6;
+            border: 1px solid rgba(221, 160, 221, 0.3);
+        }
+        
+        .answer.show {
+            max-height: 500px;
+            padding: 20px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-text { font-size: 2.5rem; }
+            .sub-text { font-size: 1.8rem; }
+            .moon {
+                left: 30px;
+                width: 70px;
+                height: 70px;
+            }
+            .menu {
+                width: 280px;
+                left: 20px;
+            }
+            .menu-item {
+                font-size: 1.1rem;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+    
+    <!-- Кнопка меню -->
+    <div class="menu-btn" id="menuBtn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+    
+    <!-- Меню -->
+    <div class="menu" id="menu">
+        <div class="menu-item" data-answer="answer1">Почему я люблю тебя?</div>
+        <div class="answer" id="answer1">
+            Потому что ты — как утро после долгой ночи,<br>
+            Как тихий дождь, что смывает все сомненья,<br>
+            Потому что в твоих глазах я нахожу дом,<br>
+            И сердце бьётся в ритме твоего дыханья.<br><br>
+            
+        </div>
+        
+        <div class="menu-item" data-answer="answer2">Как ты стал моей музой?</div>
+        <div class="answer" id="answer2">
+            Нежность, я не знаю ответа на этот вопрос.
+        </div>
+        
+        <div class="menu-item" data-answer="answer3">Сколько же мне лет?</div>
+        <div class="answer" id="answer3">
+            Мне между 13 и 16, большего сказать не могу, моя прелесть. Спи.
+        </div>
+    </div>
+    
+    <div class="message">
+        <h1 class="main-text">Син, я люблю тебя</h1>
+        <h2 class="sub-text">Сладких снов, darling</h2>
+    </div>
+
+    <script>
+        // Создание звезд
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Случайные позиции и размеры
+                const size = Math.random() * 3;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 5;
+                
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${posX}%`;
+                star.style.top = `${posY}%`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Управление меню
+        const menuBtn = document.getElementById('menuBtn');
+        const menu = document.getElementById('menu');
+        const menuItems = document.querySelectorAll('.menu-item');
+        const answers = document.querySelectorAll('.answer');
+        
+        menuBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            menu.classList.toggle('active');
+            
+            // Закрываем все ответы при открытии/закрытии меню
+            answers.forEach(answer => {
+                answer.classList.remove('show');
+            });
+        });
+        
+        menuItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const answerId = this.getAttribute('data-answer');
+                const answer = document.getElementById(answerId);
+                
+                // Закрываем все ответы
+                answers.forEach(a => {
+                    if (a !== answer) {
+                        a.classList.remove('show');
+                    }
+                });
+                
+                // Открываем/закрываем выбранный ответ
+                answer.classList.toggle('show');
+            });
+        });
+        
+        // Закрытие меню при клике вне его
+        document.addEventListener('click', function(e) {
+            if (!menu.contains(e.target) && e.target !== menuBtn) {
+                menu.classList.remove('active');
+                answers.forEach(answer => {
+                    answer.classList.remove('show');
+                });
+            }
+        });
+        
+        // Запуск при загрузке страницы
+        window.onload = createStars;
+    </script>
+</body>
+</html>
